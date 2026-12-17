@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Locket Gold Tự Động</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #fff6f9; color: #222; padding: 14px; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(190, 24, 93, 0.08); }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #9d174d; }
+    label { display: block; font-size: 12px; color: #666; margin-top: 8px; font-weight: 600; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #f3c6d8; font-size: 14px; margin-top: 4px; background: #fff; }
+    button { background: #be185d; color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    button.sec { background: #fce7f3; color: #9d174d; }
+    button.warn { background: #b91c1c; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #fdf2f8; }
+    .row:last-child { border-bottom: none; }
+    .switch { width: 46px; height: 26px; appearance: none; background: #cbd5e1; border-radius: 999px; position: relative; cursor: pointer; margin: 0; }
+    .switch:checked { background: #16a34a; }
+    .switch::before { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: 0.2s; }
+    .switch:checked::before { left: 23px; }
+    pre { background: #111827; color: #f9fafb; padding: 10px; border-radius: 10px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #previewBox img { width: 100%; border-radius: 12px; margin-top: 8px; border: 1px solid #f3c6d8; }
+    .frame-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #fdf2f8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>1. Chọn Nick Locket (@username)</h2>
+      <input id="username" placeholder="Nhập username (vd: nkhangmcb)" />
+      <div class="grid2">
+        <button onclick="getAccount()">Xem chi tiết nick</button>
+        <button class="sec" onclick="getDns()">Lấy link / DNS</button>
+      </div>
+      <div class="grid2">
+        <button class="sec" onclick="rotateDns()">Đổi mới DNS</button>
+        <button class="sec" onclick="diagnose()">Tự kiểm tra lỗi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Bật / Tắt 5 App Tặng Kèm</h2>
+      <div id="appsBox">
+        <div class="row"><span>YouTube</span><input type="checkbox" class="switch" onchange="toggleApp('youtube', this.checked)"></div>
+        <div class="row"><span>Spotify</span><input type="checkbox" class="switch" onchange="toggleApp('spotify', this.checked)"></div>
+        <div class="row"><span>SoundCloud</span><input type="checkbox" class="switch" onchange="toggleApp('soundcloud', this.checked)"></div>
+        <div class="row"><span>Wink</span><input type="checkbox" class="switch" onchange="toggleApp('wink', this.checked)"></div>
+        <div class="row"><span>Duolingo</span><input type="checkbox" class="switch" onchange="toggleApp('duolingo', this.checked)"></div>
+      </div>
+      <button class="sec" onclick="loadBonusApps()">Đồng bộ trạng thái 5 app</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Ghim Note & Tuyết Rơi</h2>
+      <input id="noteText" placeholder="Nội dung note ghim (vd: ☕ Cà phê)" />
+      <input id="noteTheme" value="random" placeholder="Theme (vd: random)" />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:#222;">
+        <input id="noteSnow" type="checkbox" checked style="width:auto;margin:0;" /> Bật tuyết rơi
+      </label>
+      <div class="grid2">
+        <button onclick="setPinnedNote()">Ghim Note</button>
+        <button class="warn" onclick="deletePinnedNote()">Gỡ Note</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Cá Nhân Hóa Locket Độc Quyền</h2>
+      <label>🥇 Ngày tham gia Gold (DD/MM/YYYY)</label>
+      <input id="goldSince" placeholder="vd: 08/11/2009" />
+
+      <div class="grid2">
+        <div>
+          <label>🎂 Sinh nhật</label>
+          <input id="birthday" placeholder="vd: 08/11/2004" />
+        </div>
+        <div>
+          <label>Tên sinh nhật</label>
+          <input id="birthdayName" placeholder="vd: Bé Linh" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>💕 Ngày yêu</label>
+          <input id="loveDate" placeholder="vd: 14/02/2024" />
+        </div>
+        <div>
+          <label>Tên cặp đôi</label>
+          <input id="lovePartner" placeholder="vd: Minh ♥ Linh" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>📅 Ngày sự kiện riêng</label>
+          <input id="customEventDate" placeholder="vd: 24/01/2027" />
+        </div>
+        <div>
+          <label>Tên sự kiện riêng</label>
+          <input id="customEventTitle" placeholder="vd: Chụp Kỷ Yếu" />
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#222;">
+        <input id="tetCountdown" type="checkbox" style="width:auto;margin:0;" /> 🧧 Bật đếm ngược Tết
+      </label>
+
+      <div class="grid2">
+        <div>
+          <label>📱 Widget màn hình chính</label>
+          <select id="widgetMode">
+            <option value="">-- Giữ nguyên --</option>
+            <option value="auto">auto</option>
+            <option value="weekly">weekly (7 ngày)</option>
+            <option value="love">love (Ngày yêu)</option>
+            <option value="birthday">birthday (Sinh nhật)</option>
+            <option value="tet">tet (Tết)</option>
+            <option value="custom">custom (Sự kiện riêng)</option>
+            <option value="holiday">holiday</option>
+          </select>
+        </div>
+        <div>
+          <label>🎨 Màu sắc Widget</label>
+          <select id="widgetTheme">
+            <option value="">-- Giữ nguyên --</option>
+            <option value="auto">auto</option>
+            <option value="rose">rose (Hồng Pastel)</option>
+            <option value="dark">dark</option>
+            <option value="neon">neon</option>
+            <option value="royal">royal</option>
+            <option value="ocean">ocean</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>⏳ Kiểu Streak Widget</label>
+          <select id="streakStyle">
+            <option value="">-- Giữ nguyên --</option>
+            <option value="flame">flame (Ngọn lửa)</option>
+            <option value="hourglass_spinning">hourglass_spinning</option>
+            <option value="hourglass">hourglass</option>
+          </select>
+        </div>
+        <div>
+          <label>💗 Huy hiệu bạn bè</label>
+          <select id="countPreset">
+            <option value="">-- Giữ nguyên --</option>
+            <option value="default">default</option>
+            <option value="royal">royal (Hoàng Gia)</option>
+            <option value="fast">fast</option>
+            <option value="love">love</option>
+            <option value="cute">cute</option>
+          </select>
+        </div>
+      </div>
+
+      <label>😍 Bộ Emoji Reaction (chọn mẫu hoặc gõ 4–6 emoji cách nhau)</label>
+      <input id="reactionPreset" list="emojiPresets" placeholder="default | love | genz | cute | vip | tet" />
+      <datalist id="emojiPresets">
+        <option value="default"></option>
+        <option value="love"></option>
+        <option value="genz"></option>
+        <option value="cute"></option>
+        <option value="vip"></option>
+        <option value="tet"></option>
+      </datalist>
+
+      <button onclick="savePrefs()">Lưu toàn bộ cá nhân hóa</button>
+      <div class="grid2">
+        <button class="sec" onclick="loadPrefs()">Tải cài đặt hiện tại</button>
+        <button class="sec" onclick="previewPrefs()">🖼 Xem trước khung</button>
+      </div>
+      <div id="previewBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>5. Khung Photobooth Riêng (PTB 1/2/3/4 ảnh)</h2>
+      <label>Tên khung</label>
+      <input id="frameName" placeholder="vd: Khung Vintage" />
+      <label>Số lượng ảnh (1 - 4)</label>
+      <select id="frameShots">
+        <option value="1">1 ảnh</option>
+        <option value="2">2 ảnh</option>
+        <option value="3">3 ảnh</option>
+        <option value="4" selected>4 ảnh</option>
+      </select>
+      <label>Chọn ảnh khung (PNG trong suốt)</label>
+      <input id="frameFile" type="file" accept="image/*" />
+      <button onclick="uploadFrame()">Tải khung PTB lên</button>
+      <div class="grid2">
+        <button class="sec" onclick="loadFrames()">Xem danh sách khung</button>
+        <button class="warn" onclick="deleteAllFrames()">Xóa hết khung</button>
+      </div>
+      <div id="framesList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>6. Key AI Cloudflare</h2>
+      <input id="aiRaw" placeholder="Dán raw hoặc account_id / token" />
+      <div class="grid2">
+        <button class="sec" onclick="saveAiKey()">Gắn Key AI</button>
+        <button class="sec" onclick="testAiKey()">Test Key AI</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kết quả phản hồi</h2>
+      <pre id="output">Sẵn sàng thao tác...</pre>
+    </div>
+  </div>
+
+  <script>
+    const out = (data) => {
+      document.getElementById('output').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    };
+    const getUser = () => {
+      const val = document.getElementById('username').value.trim().replace(/^@/, '');
+      if (!val) { alert('Nhập username trước!'); throw new Error('Missing username'); }
+      return encodeURIComponent(val);
+    };
+    async function api(url, opts = {}) {
+      out('Đang xử lý...');
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      out(data);
+      return data;
+    }
+
+    const getAccount = () => api(`/api/accounts/${getUser()}`);
+    const getDns = () => api(`/api/accounts/${getUser()}/dns?include_mobileconfig=1`);
+    const rotateDns = () => {
+      if (!confirm('Đổi mới link DNS? Link DNS cũ sẽ ngừng hoạt động.')) return;
+      return api(`/api/accounts/${getUser()}/dns/rotate`, { method: 'POST' });
+    };
+    const diagnose = () => api(`/api/accounts/${getUser()}/diagnose`);
+    const loadBonusApps = () => api(`/api/accounts/${getUser()}/bonus-apps`);
+    const toggleApp = (appName, enabled) => api(`/api/accounts/${getUser()}/bonus-apps/${appName}`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled })
+    });
+
+    const setPinnedNote = () => api(`/api/accounts/${getUser()}/pinned-note`, {
+      method: 'POST',
+      body: JSON.stringify({
+        text: document.getElementById('noteText').value,
+        theme: document.getElementById('noteTheme').value || 'random',
+        snow: document.getElementById('noteSnow').checked
+      })
+    });
+    const deletePinnedNote = () => api(`/api/accounts/${getUser()}/pinned-note`, { method: 'DELETE' });
+
+    const loadPrefs = () => api(`/api/accounts/${getUser()}/preferences`);
+    const savePrefs = () => {
+      const body = { tet_countdown: document.getElementById('tetCountdown').checked };
+      const fields = [
+        ['gold_since', 'goldSince'],
+        ['birthday', 'birthday'],
+        ['birthday_name', 'birthdayName'],
+        ['love_date', 'loveDate'],
+        ['love_partner', 'lovePartner'],
+        ['custom_event_date', 'customEventDate'],
+        ['custom_event_title', 'customEventTitle'],
+        ['widget_mode', 'widgetMode'],
+        ['widget_theme', 'widgetTheme'],
+        ['streak_style', 'streakStyle'],
+        ['count_preset', 'countPreset'],
+        ['reaction_preset', 'reactionPreset']
+      ];
+      fields.forEach(([key, id]) => {
+        const val = document.getElementById(id).value.trim();
+        if (val) body[key] = val;
+      });
+      return api(`/api/accounts/${getUser()}/preferences`, { method: 'PUT', body: JSON.stringify(body) });
+    };
+
+    const previewPrefs = async () => {
+      const data = await api(`/api/accounts/${getUser()}/preferences/preview`);
+      const box = document.getElementById('previewBox');
+      if (data && data.image_base64) {
+        const src = data.image_base64.startsWith('data:') ? data.image_base64 : `data:image/jpeg;base64,${data.image_base64}`;
+        box.innerHTML = `<img src="${src}" alt="Xem trước khung" />`;
+      } else {
+        box.innerHTML = '';
+      }
+    };
+
+    const fileToBase64 = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const uploadFrame = async () => {
+      const fileInput = document.getElementById('frameFile');
+      if (!fileInput.files.length) return alert('Chọn file ảnh khung trước!');
+      const image_base64 = await fileToBase64(fileInput.files[0]);
+      await api(`/api/accounts/${getUser()}/frames`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('frameName').value.trim() || 'Khung PTB',
+          shots: Number(document.getElementById('frameShots').value),
+          image_base64
+        })
+      });
+      loadFrames();
+    };
+
+    const loadFrames = async () => {
+      const data = await api(`/api/accounts/${getUser()}/frames`);
+      const list = data.frames || data.data || (Array.isArray(data) ? data : []);
+      const box = document.getElementById('framesList');
+      if (!list.length) { box.innerHTML = '<div style="font-size:12px;color:#888;">Chưa có khung nào.</div>'; return; }
+      box.innerHTML = list.map(f => `
+        <div class="frame-item">
+          <span>${f.name || 'Khung'} (${f.shots || '?'} ảnh)</span>
+          <button class="warn" style="width:auto;padding:4px 10px;margin:0;" onclick="deleteOneFrame('${f.id || f.frame_id}')">Xóa</button>
+        </div>
+      `).join('');
+    };
+
+    const deleteOneFrame = async (id) => {
+      if (!confirm('Xóa khung này?')) return;
+      await api(`/api/accounts/${getUser()}/frames/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      loadFrames();
+    };
+
+    const deleteAllFrames = async () => {
+      if (!confirm('Xóa toàn bộ khung PTB của nick này?')) return;
+      await api(`/api/accounts/${getUser()}/frames`, { method: 'DELETE' });
+      loadFrames();
+    };
+
+    const saveAiKey = () => api(`/api/accounts/${getUser()}/ai-key`, {
+      method: 'POST',
+      body: JSON.stringify({ raw: document.getElementById('aiRaw').value.trim() })
+    });
+    const testAiKey = () => api(`/api/accounts/${getUser()}/ai-key/test`, { method: 'POST' });
+  </script>
+</body>
+</html>
