@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Locket Gold Tự Động</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #fff6f9; color: #222; padding: 14px; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(190, 24, 93, 0.08); }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #9d174d; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #f3c6d8; font-size: 14px; margin-top: 6px; }
+    button { background: #be185d; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.sec { background: #fce7f3; color: #9d174d; }
+    button.warn { background: #b91c1c; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #fdf2f8; }
+    .row:last-child { border-bottom: none; }
+    .switch { width: 46px; height: 26px; appearance: none; background: #cbd5e1; border-radius: 999px; position: relative; cursor: pointer; margin: 0; }
+    .switch:checked { background: #16a34a; }
+    .switch::before { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: 0.2s; }
+    .switch:checked::before { left: 23px; }
+    pre { background: #111827; color: #f9fafb; padding: 10px; border-radius: 10px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>1. Chọn Nick Locket (@username)</h2>
+      <input id="username" placeholder="Nhập username (vd: iluvminhanh)" />
+      <div class="grid2">
+        <button onclick="getAccount()">Xem chi tiết nick</button>
+        <button class="sec" onclick="getDns()">Lấy link / DNS</button>
+      </div>
+      <div class="grid2">
+        <button class="sec" onclick="rotateDns()">Đổi mới DNS</button>
+        <button class="sec" onclick="diagnose()">Tự kiểm tra lỗi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Bật / Tắt 5 App Tặng Kèm</h2>
+      <div id="appsBox">
+        <div class="row"><span>YouTube</span><input type="checkbox" class="switch" onchange="toggleApp('youtube', this.checked)"></div>
+        <div class="row"><span>Spotify</span><input type="checkbox" class="switch" onchange="toggleApp('spotify', this.checked)"></div>
+        <div class="row"><span>SoundCloud</span><input type="checkbox" class="switch" onchange="toggleApp('soundcloud', this.checked)"></div>
+        <div class="row"><span>Wink</span><input type="checkbox" class="switch" onchange="toggleApp('wink', this.checked)"></div>
+        <div class="row"><span>Duolingo</span><input type="checkbox" class="switch" onchange="toggleApp('duolingo', this.checked)"></div>
+      </div>
+      <button class="sec" onclick="loadBonusApps()">Đồng bộ trạng thái 5 app</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Ghim Note & Tuyết Rơi</h2>
+      <input id="noteText" placeholder="Nội dung note ghim (vd: ☕ Cà phê)" />
+      <input id="noteTheme" value="random" placeholder="Theme (vd: random)" />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;">
+        <input id="noteSnow" type="checkbox" checked style="width:auto;margin:0;" /> Bật tuyết rơi
+      </label>
+      <div class="grid2">
+        <button onclick="setPinnedNote()">Ghim Note</button>
+        <button class="warn" onclick="deletePinnedNote()">Gỡ Note</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Cá Nhân Hóa & Key AI Cloudflare</h2>
+      <input id="loveDate" placeholder="Ngày yêu (vd: 14/02/2024)" />
+      <input id="birthday" placeholder="Sinh nhật (vd: 19/05/2004)" />
+      <select id="widgetMode">
+        <option value="auto">Widget: auto</option>
+        <option value="weekly">Widget: weekly (7 ngày)</option>
+        <option value="love">Widget: love</option>
+        <option value="birthday">Widget: birthday</option>
+        <option value="tet">Widget: tet</option>
+      </select>
+      <button onclick="savePrefs()">Lưu cá nhân hóa</button>
+
+      <input id="aiRaw" placeholder="Key AI Cloudflare (dán raw hoặc account_id / token)" style="margin-top:12px;" />
+      <div class="grid2">
+        <button class="sec" onclick="saveAiKey()">Gắn Key AI</button>
+        <button class="sec" onclick="testAiKey()">Test Key AI</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kết quả phản hồi</h2>
+      <pre id="output">Sẵn sàng thao tác...</pre>
+    </div>
+  </div>
+
+  <script>
+    const out = (data) => {
+      document.getElementById('output').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    };
+    const getUser = () => {
+      const val = document.getElementById('username').value.trim().replace(/^@/, '');
+      if (!val) { alert('Nhập username trước!'); throw new Error('Missing username'); }
+      return encodeURIComponent(val);
+    };
+    async function api(url, opts = {}) {
+      out('Đang xử lý...');
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      out(data);
+      return data;
+    }
+
+    const getAccount = () => api(`/api/accounts/${getUser()}`);
+    const getDns = () => api(`/api/accounts/${getUser()}/dns?include_mobileconfig=1`);
+    const rotateDns = () => {
+      if (!confirm('Đổi mới link DNS? Link DNS cũ sẽ ngừng hoạt động.')) return;
+      return api(`/api/accounts/${getUser()}/dns/rotate`, { method: 'POST' });
+    };
+    const diagnose = () => api(`/api/accounts/${getUser()}/diagnose`);
+    const loadBonusApps = () => api(`/api/accounts/${getUser()}/bonus-apps`);
+    const toggleApp = (appName, enabled) => api(`/api/accounts/${getUser()}/bonus-apps/${appName}`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled })
+    });
+
+    const setPinnedNote = () => api(`/api/accounts/${getUser()}/pinned-note`, {
+      method: 'POST',
+      body: JSON.stringify({
+        text: document.getElementById('noteText').value,
+        theme: document.getElementById('noteTheme').value || 'random',
+        snow: document.getElementById('noteSnow').checked
+      })
+    });
+
+    const deletePinnedNote = () => api(`/api/accounts/${getUser()}/pinned-note`, { method: 'DELETE' });
+
+    const savePrefs = () => {
+      const body = { widget_mode: document.getElementById('widgetMode').value };
+      const love = document.getElementById('loveDate').value.trim();
+      const bday = document.getElementById('birthday').value.trim();
+      if (love) body.love_date = love;
+      if (bday) body.birthday = bday;
+      return api(`/api/accounts/${getUser()}/preferences`, { method: 'PUT', body: JSON.stringify(body) });
+    };
+
+    const saveAiKey = () => api(`/api/accounts/${getUser()}/ai-key`, {
+      method: 'POST',
+      body: JSON.stringify({ raw: document.getElementById('aiRaw').value.trim() })
+    });
+
+    const testAiKey = () => api(`/api/accounts/${getUser()}/ai-key/test`, { method: 'POST' });
+  </script>
+</body>
+</html>
